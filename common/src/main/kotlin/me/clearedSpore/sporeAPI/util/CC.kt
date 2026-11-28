@@ -75,7 +75,9 @@ object CC {
         'k' to "obfuscated", 'l' to "bold", 'm' to "strikethrough", 'n' to "underlined", 'o' to "italic", 'r' to "reset"
     )
 
-    fun String.mm(): Component = miniMessage.deserialize(this.applySmallCaps())
+    fun String.mm(): Component =
+        miniMessage.deserialize(this.applySmallCaps())
+            .decoration(TextDecoration.ITALIC, false)
 
     fun String.mm(vararg resolvers: TagResolver): Component {
         return miniMessage.deserialize(this, *resolvers)
