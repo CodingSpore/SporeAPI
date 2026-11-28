@@ -2,9 +2,11 @@ package me.clearedSpore.sporeAPI.util
 
 
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.minimessage.MiniMessage
+import net.kyori.adventure.text.minimessage.tag.Modifying
 import net.kyori.adventure.text.minimessage.tag.Tag
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.kyori.adventure.text.minimessage.tag.standard.StandardTags
@@ -16,6 +18,16 @@ import java.util.regex.Pattern
 
 object CC {
 
+    private val smallCapsMap = mapOf(
+        'a' to 'ᴀ', 'b' to 'ʙ', 'c' to 'ᴄ', 'd' to 'ᴅ', 'e' to 'ᴇ', 'f' to 'ꜰ', 'g' to 'ɢ',
+        'h' to 'ʜ', 'i' to 'ɪ', 'j' to 'ᴊ', 'k' to 'ᴋ', 'l' to 'ʟ', 'm' to 'ᴍ', 'n' to 'ɴ',
+        'o' to 'ᴏ', 'p' to 'ᴘ', 'q' to 'ǫ', 'r' to 'ʀ', 's' to 'ꜱ', 't' to 'ᴛ', 'u' to 'ᴜ',
+        'v' to 'ᴠ', 'w' to 'ᴡ', 'x' to 'x', 'y' to 'ʏ', 'z' to 'ᴢ'
+    )
+
+    private val smallCapsTag =
+        Modifying { current, depth -> if (current is TextComponent) current.content(current.content().toSmallCaps()) else current }
+
     private val LEGACY_CHAR: Char = LegacyComponentSerializer.SECTION_CHAR
     private val HEX_PATTERN: Pattern = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*&#[a-fA-F0-9]{6}")
     private val miniMessage = MiniMessage.builder()
@@ -25,6 +37,18 @@ object CC {
                 .tag("s_blue", Tag.styling(TextColor.fromHexString("#1D91FF")!!))
                 .tag("s_red", Tag.styling(TextColor.fromHexString("#F50000")!!))
                 .tag("s_green", Tag.styling(TextColor.fromHexString("#4BFF2F")!!))
+                .tag("s_small_caps", smallCapsTag)
+
+
+                .tag("s_arrow", Tag.inserting(Component.text("»")))
+                .tag("s_arrow_left", Tag.inserting(Component.text("«")))
+                .tag("s_dot", Tag.inserting(Component.text("•")))
+                .tag("s_line", Tag.inserting(Component.text("━━━━━━━━━━━━━━━━━━━━")))
+                .tag("s_pipe", Tag.inserting(Component.text("┃")))
+                .tag("s_check", Tag.inserting(Component.text("✔", TextColor.fromHexString("#1D91FF")!!)))
+                .tag("s_cross", Tag.inserting(Component.text("✘", TextColor.fromHexString("#F50000")!!)))
+                .tag("s_warn", Tag.inserting(Component.text("⚠", TextColor.fromHexString("#E7FF00")!!)))
+                .tag("s_info", Tag.inserting(Component.text("Ⓘ")))
                 .build()
         )
         .build()
@@ -39,6 +63,7 @@ object CC {
         .character('&')
         .hexColors()
         .build()
+
 
     private val LEGACY_TAGS: Map<Char, String> = mapOf(
         '0' to "black", '1' to "dark_blue", '2' to "dark_green", '3' to "dark_aqua",
@@ -57,6 +82,10 @@ object CC {
         return miniMessage.deserialize(this, *resolvers)
             .decoration(TextDecoration.ITALIC, false)
     }
+
+    private fun String.toSmallCaps(): String =
+        map { smallCapsMap[it.lowercaseChar()] ?: it }.joinToString("")
+
 
     fun String.legacyToMiniMessage(): String {
         val component = ampersandSerializer.deserialize(this)
