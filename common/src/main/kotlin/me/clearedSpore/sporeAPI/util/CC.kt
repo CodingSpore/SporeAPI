@@ -18,6 +18,7 @@ import java.util.regex.Pattern
 
 object CC {
 
+
     private val smallCapsMap = mapOf(
         'a' to 'ᴀ', 'b' to 'ʙ', 'c' to 'ᴄ', 'd' to 'ᴅ', 'e' to 'ᴇ', 'f' to 'ꜰ', 'g' to 'ɢ',
         'h' to 'ʜ', 'i' to 'ɪ', 'j' to 'ᴊ', 'k' to 'ᴋ', 'l' to 'ʟ', 'm' to 'ᴍ', 'n' to 'ɴ',
@@ -25,8 +26,10 @@ object CC {
         'v' to 'ᴠ', 'w' to 'ᴡ', 'x' to 'x', 'y' to 'ʏ', 'z' to 'ᴢ'
     )
 
-    private val smallCapsTag =
-        Modifying { current, depth -> if (current is TextComponent) current.content(current.content().toSmallCaps()) else current }
+    private val smallCapsRegex = Regex(
+        "<s_small_caps>(.*?)</s_small_caps>",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+    )
 
     private val LEGACY_CHAR: Char = LegacyComponentSerializer.SECTION_CHAR
     private val HEX_PATTERN: Pattern = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*&#[a-fA-F0-9]{6}")
@@ -37,7 +40,6 @@ object CC {
                 .tag("s_blue", Tag.styling(TextColor.fromHexString("#1D91FF")!!))
                 .tag("s_red", Tag.styling(TextColor.fromHexString("#F50000")!!))
                 .tag("s_green", Tag.styling(TextColor.fromHexString("#4BFF2F")!!))
-                .tag("s_small_caps", smallCapsTag)
 
 
                 .tag("s_arrow", Tag.inserting(Component.text("»")))
@@ -73,18 +75,32 @@ object CC {
         'k' to "obfuscated", 'l' to "bold", 'm' to "strikethrough", 'n' to "underlined", 'o' to "italic", 'r' to "reset"
     )
 
-    fun String.mm(): Component {
-        return miniMessage.deserialize(this)
-            .decoration(TextDecoration.ITALIC, false)
-    }
+    fun String.mm(): Component = miniMessage.deserialize(this.applySmallCaps())
 
     fun String.mm(vararg resolvers: TagResolver): Component {
         return miniMessage.deserialize(this, *resolvers)
             .decoration(TextDecoration.ITALIC, false)
     }
 
-    private fun String.toSmallCaps(): String =
-        map { smallCapsMap[it.lowercaseChar()] ?: it }.joinToString("")
+    fun String.applySmallCaps(): String =
+        smallCapsRegex.replace(this) { smallCapsOutsideTags(it.groupValues[1]) }
+
+
+    private fun smallCapsOutsideTags(input: String): String {
+        val out = StringBuilder()
+        var inTag = false
+
+        for (c in input) {
+            when {
+                c == '<' -> { inTag = true; out.append(c) }
+                c == '>' && inTag -> { inTag = false; out.append(c) }
+                inTag -> out.append(c)
+                else -> out.append(smallCapsMap[c.lowercaseChar()] ?: c)
+            }
+        }
+
+        return out.toString()
+    }
 
 
     fun String.legacyToMiniMessage(): String {
