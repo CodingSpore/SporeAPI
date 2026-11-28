@@ -2,22 +2,20 @@ plugins {
     id("sporeapi.module")
 }
 
-// Velocity proxy module. Depending on this also gives you everything in common.
 dependencies {
-    compileOnly("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
+    compileOnly(libs.velocity.api)
 
-    // Velocity already ships Adventure and Gson
     api(project(":SporeAPI-Shared")) {
         exclude(group = "net.kyori")
         exclude(group = "com.google.code.gson")
     }
 
-    api(platform("org.incendo:cloud-bom:2.1.0"))
-    api(platform("org.incendo:cloud-minecraft-bom:2.0.1"))
+    api(platform(libs.cloud.bom))
+    api(platform(libs.cloud.minecraft.bom))
 
-    api("org.incendo:cloud-core")
-    api("org.incendo:cloud-annotations")
-    api("org.incendo:cloud-minecraft-extras")
-    api("org.incendo:cloud-velocity")
-    api("org.incendo:cloud-kotlin-coroutines-annotations")
+    api(libs.cloud.core)
+    api(libs.cloud.annotations)
+    api(libs.cloud.minecraft.extras)
+    api(libs.cloud.velocity)
+    api(libs.cloud.kotlin.coroutines.annotations)
 }

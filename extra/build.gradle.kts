@@ -8,11 +8,11 @@ dependencies {
         exclude(group = "com.google.code.gson")
     }
 
-    api("org.mongodb:mongodb-driver-sync:5.13.0")
+    api(libs.mongodb.driver.sync)
 
-    compileOnly("com.google.code.gson:gson:2.15.0")
+    compileOnly(libs.gson)
 
-    api("redis.clients:jedis:8.0.2") {
+    api(libs.jedis) {
         exclude(group = "com.google.code.gson")
     }
 }

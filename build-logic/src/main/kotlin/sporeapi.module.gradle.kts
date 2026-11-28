@@ -6,10 +6,14 @@ plugins {
     `maven-publish`
 }
 
-group = "eu.sporedev"
-version = "11.0.9"
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-val jvm = (findProperty("sporeJvm") as String?)?.toInt() ?: 25
+group = "eu.sporedev"
+version = libs.findVersion("spore-api").get().requiredVersion
+
+
+val jvm = (findProperty("sporeJvm") as String?)?.toInt()
+    ?: libs.findVersion("java").get().requiredVersion.toInt()
 
 repositories {
     mavenCentral()

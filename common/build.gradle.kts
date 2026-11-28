@@ -3,19 +3,19 @@ plugins {
 }
 
 dependencies {
-    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
-    api("org.reflections:reflections:0.10.2")
-    api("com.google.code.gson:gson:2.14.0")
+    api(libs.kotlinx.coroutines.core)
+    api(libs.reflections)
+    api(libs.gson)
 
-    api("net.kyori:adventure-api:5.2.0")
-    api("net.kyori:adventure-text-minimessage:5.2.0")
-    api("net.kyori:adventure-text-serializer-legacy:5.2.0")
+    api(libs.adventure.api)
+    api(libs.adventure.minimessage)
+    api(libs.adventure.legacy)
 
-    compileOnly(platform("org.incendo:cloud-bom:2.1.0"))
-    compileOnly(platform("org.incendo:cloud-minecraft-bom:2.0.1"))
-    compileOnly("org.incendo:cloud-core")
-    compileOnly("org.incendo:cloud-annotations")
-    compileOnly("org.incendo:cloud-minecraft-extras")
+    compileOnly(platform(libs.cloud.bom))
+    compileOnly(platform(libs.cloud.minecraft.bom))
+    compileOnly(libs.cloud.core)
+    compileOnly(libs.cloud.annotations)
+    compileOnly(libs.cloud.minecraft.extras)
 
-    implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
+    implementation(libs.caffeine)
 }

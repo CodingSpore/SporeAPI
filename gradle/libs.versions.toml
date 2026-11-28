@@ -1,0 +1,51 @@
+[versions]
+spore-api = "11.0.9"
+java = "25"
+kotlin = "2.4.21"
+
+paper-api = "26.2.build.+"
+velocity-api = "3.4.0-SNAPSHOT"
+invui = "2.3.0"
+acf = "0.5.1-SNAPSHOT"
+
+cloud-bom = "2.1.0"
+cloud-minecraft-bom = "2.0.1"
+
+mongodb-driver = "5.13.0"
+jedis = "8.0.2"
+gson = "2.14.0"
+coroutines = "1.11.0"
+reflections = "0.10.2"
+adventure = "5.2.0"
+caffeine = "3.3.1"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity-api" }
+
+invui-core = { module = "xyz.xenondevs.invui:invui", version.ref = "invui" }
+invui-kotlin = { module = "xyz.xenondevs.invui:invui-kotlin", version.ref = "invui" }
+acf-paper = { module = "co.aikar:acf-paper", version.ref = "acf" }
+
+cloud-bom = { module = "org.incendo:cloud-bom", version.ref = "cloud-bom" }
+cloud-minecraft-bom = { module = "org.incendo:cloud-minecraft-bom", version.ref = "cloud-minecraft-bom" }
+# No version: these are managed by the BOMs above
+cloud-core = { module = "org.incendo:cloud-core" }
+cloud-annotations = { module = "org.incendo:cloud-annotations" }
+cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras" }
+cloud-paper = { module = "org.incendo:cloud-paper" }
+cloud-velocity = { module = "org.incendo:cloud-velocity" }
+cloud-brigadier = { module = "org.incendo:cloud-brigadier" }
+cloud-kotlin-coroutines-annotations = { module = "org.incendo:cloud-kotlin-coroutines-annotations" }
+
+mongodb-driver-sync = { module = "org.mongodb:mongodb-driver-sync", version.ref = "mongodb-driver" }
+jedis = { module = "redis.clients:jedis", version.ref = "jedis" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
+
+adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
+adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
+adventure-legacy = { module = "net.kyori:adventure-text-serializer-legacy", version.ref = "adventure" }
