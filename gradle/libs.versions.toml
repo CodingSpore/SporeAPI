@@ -1,11 +1,11 @@
 [versions]
-spore-api = "11.1.1"
+spore-api = "11.1.2"
 java = "25"
 kotlin = "2.4.21"
 
 paper-api = "26.2.build.+"
 velocity-api = "3.4.0-SNAPSHOT"
-invui = "2.3.0"
+invui = "2.5.2"
 acf = "0.5.1-SNAPSHOT"
 
 cloud-bom = "2.1.0"
