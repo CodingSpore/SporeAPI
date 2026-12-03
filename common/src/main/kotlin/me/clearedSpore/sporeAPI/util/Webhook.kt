@@ -43,16 +43,16 @@ class Webhook(private val webhookURL: String) {
         return this
     }
 
-    fun send(): String? {
+    fun send(debug: Boolean): String? {
         if (webhookURL.isEmpty() || webhookURL == "webhook_url") {
             throw IllegalArgumentException("Invalid webhook URL: $webhookURL")
         }
 
         val payload = buildPayload()
-        return sendPayload(payload)
+        return sendPayload(payload, debug)
     }
 
-    fun sendAsync(): CompletableFuture<String?> {
+    fun sendAsync(debug: Boolean): CompletableFuture<String?> {
         if (webhookURL.isEmpty() || webhookURL == "webhook_url") {
             throw IllegalArgumentException("Invalid webhook URL: $webhookURL")
         }
@@ -60,7 +60,7 @@ class Webhook(private val webhookURL: String) {
         val payload = buildPayload()
 
         return CompletableFuture.supplyAsync {
-            sendPayload(payload)
+            sendPayload(payload, debug)
         }
     }
 
@@ -78,7 +78,7 @@ class Webhook(private val webhookURL: String) {
         return json.toString()
     }
 
-    private fun sendPayload(payload: String): String? {
+    private fun sendPayload(payload: String, debug: Boolean): String? {
         return try {
             val url = URL("$webhookURL?wait=true")
             val connection = url.openConnection() as HttpURLConnection
@@ -104,7 +104,7 @@ class Webhook(private val webhookURL: String) {
                 val regex = """"id":"(\d+)"""".toRegex()
                 val messageId = regex.find(responseText)?.groups?.get(1)?.value
 
-                Logger.info("Webhook sent successfully, messageId=$messageId")
+                if (debug) Logger.info("Webhook sent successfully, messageId=$messageId")
                 messageId
             } else {
                 Logger.error("Webhook failed: HTTP $responseCode, response=$responseText")
