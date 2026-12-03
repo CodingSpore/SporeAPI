@@ -43,7 +43,7 @@ class Webhook(private val webhookURL: String) {
         return this
     }
 
-    fun send(debug: Boolean): String? {
+    fun send(debug: Boolean = false): String? {
         if (webhookURL.isEmpty() || webhookURL == "webhook_url") {
             throw IllegalArgumentException("Invalid webhook URL: $webhookURL")
         }
@@ -52,7 +52,7 @@ class Webhook(private val webhookURL: String) {
         return sendPayload(payload, debug)
     }
 
-    fun sendAsync(debug: Boolean): CompletableFuture<String?> {
+    fun sendAsync(debug: Boolean = false): CompletableFuture<String?> {
         if (webhookURL.isEmpty() || webhookURL == "webhook_url") {
             throw IllegalArgumentException("Invalid webhook URL: $webhookURL")
         }
