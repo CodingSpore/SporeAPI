@@ -17,7 +17,7 @@ object ChatInputService {
         player.closeInventory()
         awaitingInput[player.uniqueId] = callback
         if (!silent) {
-            player.sendSuccessMessage("Please type your message in chat. Type 'cancel' to cancel.")
+            player.sendSuccessMessage(Logger.prefix, "Please type your message in chat. Type 'cancel' to cancel.")
         }
     }
 

@@ -58,11 +58,11 @@ object Message {
 
     fun broadcastActionBar(message: String) = Bukkit.getOnlinePlayers().forEach { it.sendActionBar(message) }
 
-    fun CommandSender.sendSuccessMessage(message: String) {
+    fun CommandSender.sendSuccessMessage(coloredPrefix: String?, message: String) {
         if(usePrefix) {
-            this.sendMessage("$prefix » ✔ | $message".blue())
+            this.sendMessage((coloredPrefix ?: prefix) + " ✔ $message".blue())
         } else {
-            this.sendMessage("✔ | $message".blue())
+            this.sendMessage("✔ $message".blue())
         }
 
         if(this is Player) {
@@ -70,11 +70,11 @@ object Message {
         }
     }
 
-    fun CommandSender.sendErrorMessage(message: String) {
+    fun CommandSender.sendErrorMessage(coloredPrefix: String?, message: String) {
         if(usePrefix) {
-            this.sendMessage("$prefix » ✖ | $message".red())
+            this.sendMessage((coloredPrefix ?: prefix) + " ✖ $message".red())
         } else {
-            this.sendMessage("✖ | $message".red())
+            this.sendMessage("✖ $message".red())
         }
         if(this is Player) {
             this.playSound(this, Sound.ENTITY_VILLAGER_NO, 1f, 1f)
