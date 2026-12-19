@@ -19,3 +19,10 @@ dependencies {
 
     implementation(libs.caffeine)
 }
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+}

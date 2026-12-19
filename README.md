@@ -20,6 +20,7 @@ SporeAPI is a Kotlin library that you can use in your projects. It started as a 
 - [Events](https://sporedev.eu/sporeapi/events) and an [event bus](https://sporedev.eu/sporeapi/events#event-bus-your-own-events)
 - [Coroutines](https://sporedev.eu/sporeapi/coroutines), [repeat and delay](https://sporedev.eu/sporeapi/coroutines#repeating-and-delayed-work), [rate limiting](https://sporedev.eu/sporeapi/coroutines#rate-limiting)
 - [Scoreboards](https://sporedev.eu/sporeapi/scoreboards) and [tab lists](https://sporedev.eu/sporeapi/scoreboards#tab-list)
+- [Nametags](https://sporedev.eu/sporeapi/nametags)
 - [Registries](https://sporedev.eu/sporeapi/registries)
 - [Repositories](https://sporedev.eu/sporeapi/repositories)
 - [Redis packets](https://sporedev.eu/sporeapi/redis-packets)

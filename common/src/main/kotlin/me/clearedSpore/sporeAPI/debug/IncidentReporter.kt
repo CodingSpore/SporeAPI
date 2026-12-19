@@ -143,7 +143,7 @@ object IncidentReporter {
         mainThread = isMainThread(),
         thread = Thread.currentThread().name,
         phase = SporeDebug.phase,
-        breadcrumbs = DebugContext.current(),
+        breadcrumbs = DebugContext.trailOf(error) ?: DebugContext.current(),
         location = location,
         fingerprint = fingerprint,
         explanation = IncidentExplainers.explain(error)

@@ -1,5 +1,5 @@
 [versions]
-spore-api = "11.1.7"
+spore-api = "11.1.8"
 java = "25"
 kotlin = "2.4.21"
 
@@ -18,6 +18,9 @@ coroutines = "1.11.0"
 reflections = "0.10.2"
 adventure = "5.2.0"
 caffeine = "3.3.1"
+configlib = "4.8.1"
+packetevents = "2.14.0"
+netty = "4.1.72.Final"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
@@ -45,6 +48,10 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
+
+configlib-yaml = { module = "de.exlll:configlib-yaml", version.ref = "configlib" }
+packetevents = { module = "com.github.retrooper:packetevents-spigot", version.ref = "packetevents" }
+netty-transport = { module = "io.netty:netty-transport", version.ref = "netty" }
 
 adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }

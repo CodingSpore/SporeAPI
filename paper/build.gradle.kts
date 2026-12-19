@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     compileOnly(libs.paper.api)
+    compileOnly(libs.packetevents)
 
     api(project(":SporeAPI-Shared")) {
         exclude(group = "net.kyori")
@@ -23,5 +24,16 @@ dependencies {
     api(libs.cloud.brigadier)
     api(libs.cloud.kotlin.coroutines.annotations)
 
+    api(libs.configlib.yaml)
+
     implementation(libs.kotlin.reflect)
+
+    testImplementation(kotlin("test"))
+    testImplementation(libs.paper.api)
+    testImplementation(libs.packetevents)
+    testImplementation(libs.netty.transport)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

@@ -15,6 +15,7 @@ import me.clearedSpore.sporeAPI.debug.SporeDebug
 import me.clearedSpore.sporeAPI.dialog.SporeDialogs
 import me.clearedSpore.sporeAPI.event.SporeListeners
 import me.clearedSpore.sporeAPI.menu.invui.SporeMenuDefaults
+import me.clearedSpore.sporeAPI.nametag.NametagManager
 import me.clearedSpore.sporeAPI.scan.SporeScanner
 import me.clearedSpore.sporeAPI.scan.forPlugin
 import me.clearedSpore.sporeAPI.scan.methodsAnnotatedWith
@@ -167,6 +168,7 @@ open class SporePlugin : JavaPlugin() {
         cloudCommandManager.shutdown()
 
         SporeDialogs.shutdown()
+        NametagManager.shutdown()
         SidebarManager.shutdown()
         TablistManager.shutdown()
         Logger.info("Shutting down scheduler...")

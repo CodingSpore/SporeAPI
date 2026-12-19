@@ -9,7 +9,8 @@ plugins {
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 group = "eu.sporedev"
-version = libs.findVersion("spore-api").get().requiredVersion
+version = findProperty("sporeVersion") as String?
+    ?: libs.findVersion("spore-api").get().requiredVersion
 
 
 val jvm = (findProperty("sporeJvm") as String?)?.toInt()
@@ -22,6 +23,7 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/") {
         name = "papermc-repo"
     }
+    maven("https://repo.codemc.io/repository/maven-releases/")
 }
 
 java {

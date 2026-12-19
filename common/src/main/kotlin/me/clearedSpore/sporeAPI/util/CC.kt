@@ -111,6 +111,26 @@ object CC {
     }
 
     fun String.translate(): String {
+        val message = toMiniMessage()
+
+        return try {
+            legacySerializer.serialize(miniMessage.deserialize(message))
+        } catch (ex: Exception) {
+            message
+        }
+    }
+
+    fun String.component(): Component {
+        val message = toMiniMessage().applySmallCaps()
+
+        return try {
+            miniMessage.deserialize(message)
+        } catch (ex: Exception) {
+            Component.text(this)
+        }
+    }
+
+    private fun String.toMiniMessage(): String {
         var message = this
 
         message = message.replace("&cb", "&#1D91FF")
@@ -122,14 +142,7 @@ object CC {
             message = message.replace(matcher.group(), "<#$hex>")
         }
 
-        message = translateLegacyCodes(message)
-
-        return try {
-            val component: Component = miniMessage.deserialize(message)
-            legacySerializer.serialize(component)
-        } catch (ex: Exception) {
-            message
-        }
+        return translateLegacyCodes(message)
     }
 
     private fun translateLegacyCodes(input: String): String {
