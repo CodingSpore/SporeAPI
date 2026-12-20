@@ -49,7 +49,17 @@ open class SporePlugin : JavaPlugin() {
 
     private val reflections by lazy { SporeScanner.forPlugin(this) }
 
-    private val modules = mutableListOf<SporeModule>()
+    private val modules = ModuleManager(
+        registerCommand = { module, command ->
+            registerCommandNow(command, "module.registerCommand", mapOf("module" to module.name))
+        },
+        registerListener = { SporeListeners.register(it) },
+        registerScanned = ::registerModuleClasses,
+        log = { Logger.info(it) },
+        report = { operation, module, error ->
+            IncidentReporter.report(operation, error, details = mapOf("module" to module.name))
+        }
+    )
 
     private val commandRegistrars = mutableListOf<CommandRegistrar>()
     private val cloudRegistrar = CloudCommandRegistrar { cloudCommandManager }
@@ -69,10 +79,12 @@ open class SporePlugin : JavaPlugin() {
         commandRegistrars += registrar
     }
 
-    protected fun registerModule(module: SporeModule) {
+    protected fun registerModule(module: SporeModule, enabled: Boolean = true) {
+        require(!javaClass.packageName.let { it == module.packageName || it.startsWith("${module.packageName}.") }) {
+            "Module ${module.name} can't use a package that contains the main class"
+        }
         module.attach(this)
-        modules += module
-        Logger.info("Registered module ${module.javaClass.simpleName}")
+        modules.add(module, enabled)
     }
 
     protected open fun setupCloud(manager: SporeCloudCommandManager) {}
@@ -85,10 +97,7 @@ open class SporePlugin : JavaPlugin() {
 
         Logger.info("Loading plugin...")
 
-        modules.forEach {
-            Logger.info("Loading module ${it.javaClass.simpleName}...")
-            it.onLoad()
-        }
+        modules.loadAll()
 
         onPluginLoad()
     }
@@ -121,39 +130,7 @@ open class SporePlugin : JavaPlugin() {
         Logger.info("Scanning for event subscribers...")
         scanAndRegisterEventSubscribers()
 
-        Logger.info("Registering module commands...")
-
-        var moduleCount = 0
-
-        modules.forEach { module ->
-            val name = module.javaClass.simpleName
-
-            (module.getCommands() + module.getCloudCommands()).forEach { command ->
-                if (registerCommandNow(
-                        command,
-                        "module.registerCommand",
-                        mapOf("module" to name)
-                    ) != null
-                ) moduleCount++
-            }
-
-            module.getListeners().forEach {
-                SporeListeners.register(it)
-            }
-
-            try {
-                Logger.info("Enabling module $name...")
-                module.onEnable()
-                Logger.info("Module $name enabled.")
-            } catch (e: Exception) {
-                IncidentReporter.report("module.enable", e, details = mapOf("module" to name))
-            }
-        }
-
-        Logger.info("Registered $moduleCount module command(s)")
-
-        Logger.info("Enabling ${modules.size} module(s)...")
-
+        modules.enableAll()
 
         onPluginEnable()
 
@@ -179,23 +156,14 @@ open class SporePlugin : JavaPlugin() {
 
         Logger.info("Disabling modules...")
 
-        modules.forEach {
-            val name = it.javaClass.simpleName
-            try {
-                Logger.info("Disabling module $name...")
-                it.onDisable()
-                Logger.info("Module $name disabled.")
-            } catch (e: Exception) {
-                IncidentReporter.report("module.disable", e, details = mapOf("module" to name))
-            }
-        }
+        modules.disableAll()
 
         onPluginDisable()
         Logger.info("Plugin disabled.")
     }
 
     private fun scanAndRegisterCommands() {
-        val classes = reflections.getTypesAnnotatedWith(RegisterCommand::class.java)
+        val classes = reflections.getTypesAnnotatedWith(RegisterCommand::class.java).filterNot(modules::owns)
         val counts = linkedMapOf<String, Int>()
         Logger.info("Command scan package: $scanPackage")
         Logger.info("Annotated command classes found: ${classes.size}")
@@ -248,7 +216,12 @@ open class SporePlugin : JavaPlugin() {
     }
 
     private fun scanAndRegisterListeners() {
-        val classes = reflections.getTypesAnnotatedWith(RegisterListener::class.java)
+        val classes = reflections.getTypesAnnotatedWith(RegisterListener::class.java).filterNot(modules::owns)
+
+        Logger.info("Auto-registered ${registerListenerClasses(classes)} listener(s)")
+    }
+
+    private fun registerListenerClasses(classes: Iterable<Class<*>>): Int {
         var count = 0
 
         classes.forEach { clazz ->
@@ -270,11 +243,17 @@ open class SporePlugin : JavaPlugin() {
             }
         }
 
-        Logger.info("Auto-registered $count listener(s)")
+        return count
     }
 
     private fun scanAndRegisterEventSubscribers() {
         val methods = SporeScanner.methodsAnnotatedWith(this, SubscribeEvents::class.java)
+            .filterNot { modules.owns(it.declaringClass) }
+
+        Logger.info("Auto-invoked ${invokeEventSubscribers(methods)} event subscriber method(s)")
+    }
+
+    private fun invokeEventSubscribers(methods: Iterable<java.lang.reflect.Method>): Int {
         var count = 0
 
         methods.forEach { method ->
@@ -302,7 +281,7 @@ open class SporePlugin : JavaPlugin() {
             }
         }
 
-        Logger.info("Auto-invoked $count event subscriber method(s)")
+        return count
     }
 
     private fun kotlinObjectInstanceOrNull(clazz: Class<*>): Any? {
@@ -315,6 +294,28 @@ open class SporePlugin : JavaPlugin() {
         } catch (e: NoSuchFieldException) {
             null
         }
+    }
+
+    private fun registerModuleClasses(module: SporeModule, listed: Set<Class<*>>) {
+        fun mine(clazz: Class<*>) = modules.belongsTo(clazz, module) && clazz !in listed
+
+        reflections.getTypesAnnotatedWith(RegisterCommand::class.java).filter(::mine).forEach { clazz ->
+            try {
+                registerCommandNow(
+                    SporeScanner.instantiate(clazz),
+                    "module.registerCommand",
+                    mapOf("module" to module.name)
+                )
+            } catch (e: Exception) {
+                IncidentReporter.report("command.register", e, details = mapOf("class" to clazz.name))
+            }
+        }
+
+        registerListenerClasses(reflections.getTypesAnnotatedWith(RegisterListener::class.java).filter(::mine))
+
+        invokeEventSubscribers(
+            SporeScanner.methodsAnnotatedWith(this, SubscribeEvents::class.java).filter { mine(it.declaringClass) }
+        )
     }
 
     open fun onPluginLoad() {}
