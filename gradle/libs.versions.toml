@@ -1,5 +1,5 @@
 [versions]
-spore-api = "11.1.9"
+spore-api = "11.2"
 java = "25"
 kotlin = "2.4.21"
 

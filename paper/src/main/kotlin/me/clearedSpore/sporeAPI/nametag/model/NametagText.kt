@@ -27,9 +27,12 @@ internal class NametagTemplate(raw: String) {
 
     companion object {
         const val PLAYER = "player"
+        private const val RELATIONAL = "rel_"
         private val PLACEHOLDER = Regex("%([^%\\s]+)%")
 
         fun normalize(placeholder: String): String = placeholder.trim('%').lowercase()
+
+        fun isRelational(placeholder: String): Boolean = normalize(placeholder).startsWith(RELATIONAL)
     }
 }
 

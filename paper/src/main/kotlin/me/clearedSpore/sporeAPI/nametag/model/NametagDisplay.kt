@@ -33,6 +33,7 @@ internal class NametagDisplay(private val player: Player, private val config: Na
     private val uuid = UUID.randomUUID()
     private val viewers = ConcurrentHashMap.newKeySet<User>()
     private val arriving = ConcurrentHashMap.newKeySet<User>()
+    private val personal = ConcurrentHashMap<User, Component>()
 
     @Volatile
     private var state = State()
@@ -43,6 +44,15 @@ internal class NametagDisplay(private val player: Player, private val config: Na
     private var chunkZ = 0
 
     val isWatched: Boolean get() = viewers.isNotEmpty()
+
+    val watchers: Collection<User> get() = viewers
+
+    fun hasPersonalText(user: User): Boolean = personal.containsKey(user)
+
+    fun personalise(user: User, text: Component) {
+        val old = personal.put(user, text) ?: state.text
+        if (old != text && state.visible && user in viewers) NametagPackets.updateText(user, id, text)
+    }
 
     val isVisible: Boolean get() = state.visible
 
@@ -63,6 +73,7 @@ internal class NametagDisplay(private val player: Player, private val config: Na
 
     fun forget(user: User): Boolean {
         arriving.remove(user)
+        personal.remove(user)
         return viewers.remove(user)
     }
 
@@ -87,7 +98,7 @@ internal class NametagDisplay(private val player: Player, private val config: Na
         if (new.visible != old.visible) {
             if (new.visible) show() else hide()
         } else if (new.visible && text != null) {
-            if (text != old.text) viewers.forEach { NametagPackets.updateText(it, id, text) }
+            if (text != old.text) viewers.forEach { NametagPackets.updateText(it, id, personal[it] ?: text) }
             if (new.sneaking != old.sneaking) viewers.forEach { NametagPackets.updateLook(it, id, new.sneaking, config) }
         }
     }
@@ -99,6 +110,7 @@ internal class NametagDisplay(private val player: Player, private val config: Na
         if (wasVisible) hide()
         viewers.clear()
         arriving.clear()
+        personal.clear()
     }
 
     private fun showOwn() {
@@ -110,7 +122,7 @@ internal class NametagDisplay(private val player: Player, private val config: Na
         chunkX = x
         chunkZ = z
 
-        if (teleported && viewers.remove(user) && state.visible) NametagPackets.destroy(user, id)
+        if (teleported && forget(user) && state.visible) NametagPackets.destroy(user, id)
         if (user in viewers || !player.isChunkSent(Chunk.getChunkKey(x, z))) return
 
         viewers += user
@@ -131,7 +143,8 @@ internal class NametagDisplay(private val player: Player, private val config: Na
         val state = state
         if (!state.visible) return
         NametagPackets.spawn(
-            user, at, targetId, state.passengers + id, id, uuid, state.text ?: return, state.sneaking, config
+            user, at, targetId, state.passengers + id, id, uuid, personal[user] ?: state.text ?: return,
+            state.sneaking, config
         )
     }
 }

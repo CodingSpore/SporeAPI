@@ -44,6 +44,9 @@ import java.util.concurrent.atomic.AtomicLong
  * }
  * ```
  *
+ * PlaceholderAPI's relational placeholders (`%rel_...%`) are filled in for each viewer separately, with the viewer
+ * as the first player and the wearer as the second, so one player's tag can look different to everyone.
+ *
  * This needs the PacketEvents plugin, which also has to be a depend or softdepend of yours. Only one plugin per
  * server can manage nametags. Works on Folia, where each player is updated on their own region's thread.
  */
@@ -162,7 +165,9 @@ object NametagManager {
         private var text: Component? = null
 
         private val lines = format.lines.map(::Line)
-        private val values = format.placeholders.associateWith { Value(it) }
+        private val relational = format.placeholders.filter(NametagTemplate::isRelational)
+        private val values = format.placeholders.filterNot { it in relational }.associateWith { Value(it) }
+        private val audience = HashMap<UUID, Audience>()
 
         private var rendered = false
 
@@ -183,26 +188,78 @@ object NametagManager {
             }
 
             currentTick++
-            if (display.isWatched) update()
+            val changed = display.isWatched && update()
             display.tick(text)
+            if (relational.isNotEmpty()) personalise(changed)
         }
 
         fun refresh(placeholder: String?) {
             values.values.forEach { if (placeholder == null || it.key.equals(placeholder, true)) it.nextAt = 0L }
+
+            if (placeholder == null || NametagTemplate.isRelational(placeholder)) {
+                Tasks.runEntity(player, { audience.values.forEach { it.nextAt = 0L } })
+            }
         }
 
-        private fun update() {
+        private fun update(): Boolean {
             var changed = !rendered
             for (value in values.values) if (value.poll()) changed = true
-            if (!changed) return
+            if (!changed) return false
 
             rendered = true
-            text = lines.mapNotNull { it.render() }
-                .takeIf { it.isNotEmpty() }
-                ?.let { Component.join(JoinConfiguration.newlines(), it) }
+            text = join(lines.mapNotNull { it.render() })
+                ?: Component.empty().takeIf { relational.isNotEmpty() }
+            return true
         }
 
-        private fun valueOf(key: String): String = values[key]?.text ?: name
+        private fun join(parts: List<Component>): Component? =
+            parts.takeIf { it.isNotEmpty() }?.let { Component.join(JoinConfiguration.newlines(), it) }
+
+        private fun personalise(changed: Boolean) {
+            val present = HashSet<UUID>()
+
+            for (user in display.watchers) {
+                val viewer = Bukkit.getPlayer(user.uuid ?: continue) ?: continue
+                present += viewer.uniqueId
+
+                val seen = audience.getOrPut(viewer.uniqueId) { Audience() }
+                val shown = display.hasPersonalText(user)
+                if (shown && !changed && currentTick < seen.nextAt) continue
+
+                seen.nextAt = currentTick + relational.minOf(format::interval)
+
+                val own = relational.associateWith { resolve(viewer, it) }
+                val raw = format.lines.map { line -> line.render { own[it] ?: valueOf(it) } }
+                if (shown && raw == seen.raw) continue
+
+                seen.raw = raw
+                val parts = raw.filterNot(String::isBlank).map { it.component() }
+                display.personalise(user, join(parts) ?: Component.empty())
+            }
+
+            audience.keys.retainAll(present)
+        }
+
+        private fun resolve(viewer: Player, key: String): String = try {
+            val placeholder = "%$key%"
+            PlaceholderApiHook.resolveRelational(viewer, player, placeholder).takeIf { it != placeholder }.orEmpty()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (exception: Exception) {
+            IncidentReporter.report(
+                "nametag.placeholder", exception, Severity.WARNING,
+                mapOf("player" to name, "placeholder" to key)
+            )
+            ""
+        }
+
+        private fun valueOf(key: String): String =
+            values[key]?.text ?: if (key in relational) "" else name
+
+        private class Audience {
+            var nextAt = 0L
+            var raw: List<String> = emptyList()
+        }
 
         private inner class Line(private val template: NametagTemplate) {
 
